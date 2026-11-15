@@ -7,6 +7,9 @@ const th = (h) => Array.isArray(h) ? el('th', { class: h[1] }, h[0]) : el('th', 
 // thead(['Código', ['Cantidad', 'num']]): una columna con clase se pasa como [texto, clase].
 export const thead = (cols) => el('thead', {}, el('tr', {}, cols.map(th)));
 
+// Sello de solo lectura con el color de su estado.
+export const selloEstado = (estado) => el('span', { class: 'sello ' + (TONO[estado] || 'gris') }, etiqueta(estado));
+
 // Selector con los valores de un catálogo, mostrados con su nombre legible.
 export const opciones = (valores, actual) =>
   valores.map((v) => el('option', { value: v, selected: v === actual }, etiqueta(v)));

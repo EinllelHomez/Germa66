@@ -1,4 +1,4 @@
-// Vista Inventario (RF-02): alta de ítems y tabla editable con aviso de stock bajo el mínimo.
+// Vista Inventario (RF-04 a RF-06): alta de ítems y tabla editable con aviso de stock bajo el mínimo.
 import { el, field, icono } from '../core/dom.js';
 import { impacto } from '../core/movimiento.js';
 import { cabecera } from '../componentes/cabecera.js';

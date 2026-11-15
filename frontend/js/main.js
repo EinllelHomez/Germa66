@@ -69,7 +69,7 @@ function go(view) {
   document.querySelectorAll('.nav button').forEach((b) => {
     if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  $('#nav').classList.remove('open'); $('#menu-btn').setAttribute('aria-expanded', 'false');
+  menu(false);
   const c = $('#content');
   const render = VISTAS[view];
   if (render) render(c); else renderProximamente(c, MODULES.find((m) => m.id === view));
@@ -80,10 +80,16 @@ function go(view) {
 // ---------- eventos globales ----------
 prepararLogin(mostrarApp);
 $('#logout-btn').addEventListener('click', () => logout());
-$('#menu-btn').addEventListener('click', () => {
-  const open = $('#nav').classList.toggle('open');
-  $('#menu-btn').setAttribute('aria-expanded', open);
-});
+// Menú del celular: se abre encima del contenido y se cierra tocando afuera o con Escape.
+function menu(abrir) {
+  $('#nav').classList.toggle('open', abrir);
+  $('#nav-velo').hidden = !abrir;
+  document.body.classList.toggle('con-menu', abrir);
+  $('#menu-btn').setAttribute('aria-expanded', abrir);
+}
+$('#menu-btn').addEventListener('click', () => menu(!$('#nav').classList.contains('open')));
+$('#nav-velo').addEventListener('click', () => menu(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#nav').classList.contains('open')) menu(false); });
 new MutationObserver(() => etiquetarTablas($('#content'))).observe($('#content'), { childList: true, subtree: true });
 
 // ---------- arranque: restaurar sesión ----------

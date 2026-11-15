@@ -2,12 +2,15 @@ const pedidoModel = require("../models/pedido.model");
 const clienteModel = require("../models/cliente.model");
 const auditoriaModel = require("../models/auditoria.model");
 const { enTransaccion } = require("../config/db");
+const { estadosPedido: ESTADOS } = require("../domain/catalogos");
 
-// Flujo de estados en orden. Solo se puede avanzar al siguiente; cancelar solo antes de enviar.
-const SIGUIENTE = { pendiente: "confirmado", confirmado: "en_preparacion", en_preparacion: "entregado" };
-const CANCELABLES = ["pendiente", "confirmado", "en_preparacion"];
-const nombreEstado = (e) => e.replace("_", " ");
-const ESTADOS = ["pendiente", "confirmado", "en_preparacion", "entregado", "cancelado"];
+// RF-14: flujo de estados en orden (el mismo de las fichas de caso de uso):
+// Pendiente -> En preparación -> Despachado. Se puede cancelar antes de despacharlo.
+// Al pasar a "En preparación" se descuenta el stock; si se cancela después, se devuelve.
+const SIGUIENTE = { pendiente: "en_preparacion", en_preparacion: "despachado" };
+const CANCELABLES = ["pendiente", "en_preparacion"];
+const NOMBRES = { pendiente: "pendiente", en_preparacion: "en preparación", despachado: "despachado", cancelado: "cancelado" };
+const nombreEstado = (e) => NOMBRES[e] || e;
 
 class ErrorNegocio extends Error {
   constructor(status, mensaje) {
@@ -132,7 +135,7 @@ module.exports = (pool) => {
       res.json(await detalle(id));
     },
 
-    // Cambia el estado respetando el orden. Al confirmar descuenta stock; al cancelar un pedido confirmado lo devuelve.
+    // Cambia el estado respetando el orden. Al pasar a preparación descuenta stock; al cancelar un pedido en preparación lo devuelve.
     async cambiarEstado(req, res) {
       const id = Number(req.params.id);
       const { estado } = req.body || {};
@@ -157,8 +160,8 @@ module.exports = (pool) => {
           const modelo = pedidoModel(conn);
           const items = await modelo.items(id);
 
-          if (estado === "confirmado") {
-            if (!items.length) throw new ErrorNegocio(409, "No se puede confirmar un pedido sin ítems.");
+          if (estado === "en_preparacion") {
+            if (!items.length) throw new ErrorNegocio(409, "No se puede preparar un pedido sin ítems.");
             for (const it of items) {
               const fila = await modelo.buscarItemInventario(it.inventario_id, { bloquear: true });
               if (!fila || fila.cantidad < it.cantidad) {

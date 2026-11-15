@@ -1,4 +1,4 @@
-// Modelo de cyborg_equipamiento: qué ítems de inventario tiene asignado cada cyborg (RF-03).
+// Modelo de cyborg_equipamiento: qué ítems de inventario tiene asignado cada cyborg (RF-07 a RF-09).
 module.exports = (pool) => ({
   async listarPorCyborg(cyborgId) {
     const [rows] = await pool.query(

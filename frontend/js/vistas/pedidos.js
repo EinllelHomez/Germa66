@@ -1,23 +1,23 @@
-// Vista Pedidos (RF-05): crear pedido para un reino, agregar ítems con control de stock y avanzar su estado en orden.
+// Vista Pedidos (RF-12 a RF-14): crear pedido para un reino, agregar ítems con control de stock y avanzar su estado en orden.
 import { el, field } from '../core/dom.js';
+import { etiqueta } from '../core/formato.js';
 import { impacto } from '../core/movimiento.js';
 import { cabecera } from '../componentes/cabecera.js';
-import { thead } from '../componentes/tabla.js';
+import { thead, selloEstado } from '../componentes/tabla.js';
 import { mostrarPopup } from '../componentes/toast.js';
 import { confirmar } from '../componentes/confirmar.js';
 import * as Pedidos from '../modelos/pedidos.js';
 import * as Clientes from '../modelos/clientes.js';
 import * as Inventario from '../modelos/inventario.js';
 
-const ESTADOS = ['pendiente', 'confirmado', 'en_preparacion', 'entregado', 'cancelado'];
-const etiqueta = (e) => { const t = e.replace('_', ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+// Estados del pedido (RF-14), los mismos de las fichas de caso de uso y de la base de datos.
+const ESTADOS = ['pendiente', 'en_preparacion', 'despachado', 'cancelado'];
 // Siguiente paso del flujo y texto del botón que lo ejecuta.
 const AVANCE = {
-  pendiente: { estado: 'confirmado', boton: 'Confirmar pedido' },
-  confirmado: { estado: 'en_preparacion', boton: 'Pasar a preparación' },
-  en_preparacion: { estado: 'entregado', boton: 'Marcar como entregado' },
+  pendiente: { estado: 'en_preparacion', boton: 'Confirmar y pasar a preparación' },
+  en_preparacion: { estado: 'despachado', boton: 'Marcar como despachado' },
 };
-const CANCELABLES = ['pendiente', 'confirmado', 'en_preparacion'];
+const CANCELABLES = ['pendiente', 'en_preparacion'];
 const fecha = (f) => (f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '');
 
 export async function renderPedidos(c) {
@@ -54,7 +54,8 @@ export async function renderPedidos(c) {
   });
 
   // ---------- listado ----------
-  const filtro = el('select', { 'aria-label': 'Filtrar por estado', onchange: () => loadTable() },
+  // Al cambiar el filtro se cierra el pedido que estuviera abierto.
+  const filtro = el('select', { 'aria-label': 'Filtrar por estado', onchange: () => { cerrarDetalle(); loadTable(); } },
     el('option', { value: '' }, 'Todos los estados'),
     ESTADOS.map((s) => el('option', { value: s }, etiqueta(s))));
   const tableBox = el('div', { class: 'panel table-wrap' });
@@ -70,7 +71,7 @@ export async function renderPedidos(c) {
         el('tbody', {}, pedidos.map((p) => el('tr', { 'data-id': p.id },
           el('td', {}, '#' + p.id),
           el('td', {}, p.cliente_nombre),
-          el('td', {}, el('span', { class: 'sello' }, etiqueta(p.estado))),
+          el('td', {}, selloEstado(p.estado)),
           el('td', { class: 'num' }, String(p.total_items)),
           el('td', { class: 'num' }, String(p.total_unidades)),
           el('td', {}, fecha(p.fecha)),
@@ -81,6 +82,11 @@ export async function renderPedidos(c) {
   }
 
   // ---------- detalle ----------
+  function cerrarDetalle() {
+    abiertoId = null;
+    detalleBox.hidden = true;
+  }
+
   async function abrir(id) {
     abiertoId = id;
     try {
@@ -123,11 +129,11 @@ export async function renderPedidos(c) {
     const acciones = el('div', { class: 'form-row' },
       avance ? el('button', { class: 'btn primary', type: 'button', onclick: () => avanzar(p, avance) }, avance.boton) : null,
       CANCELABLES.includes(p.estado) ? el('button', { class: 'btn', type: 'button', onclick: () => cancelar(p) }, 'Cancelar pedido') : null,
-      el('button', { class: 'btn', type: 'button', onclick: () => { abiertoId = null; detalleBox.hidden = true; loadTable(); } }, 'Cerrar'));
+      el('button', { class: 'btn', type: 'button', onclick: () => { cerrarDetalle(); loadTable(); } }, 'Cerrar'));
 
     detalleBox.replaceChildren(
       el('h2', {}, `Pedido #${p.id} · ${p.cliente_nombre}`),
-      el('p', {}, el('span', { class: 'sello' }, etiqueta(p.estado)), ' ', el('span', { class: 'muted' }, 'Creado ' + fecha(p.fecha))),
+      el('p', {}, selloEstado(p.estado), ' ', el('span', { class: 'muted' }, 'Creado ' + fecha(p.fecha))),
       items,
       agregar,
       acciones);
@@ -155,10 +161,10 @@ export async function renderPedidos(c) {
   }
 
   async function avanzar(p, avance) {
-    if (avance.estado === 'confirmado') {
+    if (avance.estado === 'en_preparacion') {
       const ok = await confirmar({
         titulo: `¿Confirmar el pedido #${p.id}?`,
-        mensaje: 'Al confirmarlo se descontará del inventario el stock de todos sus ítems y ya no podrá modificarse.',
+        mensaje: 'Pasará a preparación: se descontará del inventario el stock de todos sus ítems y ya no podrá modificarse.',
         boton: 'Confirmar',
       });
       if (!ok) return;

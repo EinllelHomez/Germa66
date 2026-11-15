@@ -1,4 +1,4 @@
-// Modelo Pedidos (RF-05). Toda consulta SQL sobre pedidos y sus ítems vive aquí.
+// Modelo Pedidos (RF-12 a RF-14). Toda consulta SQL sobre pedidos y sus ítems vive aquí.
 // Acepta el pool o una conexión de transacción (igual que los demás modelos).
 const SELECT_PEDIDO = `
   SELECT p.id, p.cliente_id, c.nombre AS cliente_nombre, p.usuario_id, p.estado, p.fecha,

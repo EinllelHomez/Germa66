@@ -1,4 +1,4 @@
-// Modelo de inventario (RF-02).
+// Modelo de inventario (RF-04 a RF-06).
 import { api } from '../core/api.js';
 
 export const listar = () => api('/inventario');

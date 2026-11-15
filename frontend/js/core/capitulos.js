@@ -22,27 +22,27 @@ export const imgArte = (a, props = {}) =>
 export const MODULES = [
   {
     id: 'inventario', name: 'Inventario', alias: 'Arsenal', hermano: 'Vinsmoke Ichiji', arte: ARTE.ichiji,
-    color: 'var(--rojo)', onomato: 'ガシャン!', rf: 'RF-02', sprint: 'Sprint 2 (30 sep al 19 oct)', ready: true,
+    color: 'var(--rojo)', onomato: 'ガシャン!', rf: 'RF-04 a RF-06', sprint: 'Sprint 2 (30 sep al 19 oct)', ready: true,
     desc: 'Armamento, Raid Suits y artefactos listos para la venta: cantidad, estado y ubicación.'
   },
   {
     id: 'cyborgs', name: 'Cyborgs', alias: 'Ejército de clones', hermano: 'Vinsmoke Niji', arte: ARTE.niji,
-    color: 'var(--azul-mar)', onomato: 'ビリビリ!', rf: 'RF-03', sprint: 'Sprint 2 (30 sep al 19 oct)', ready: true,
+    color: 'var(--azul-mar)', onomato: 'ビリビリ!', rf: 'RF-07 a RF-09', sprint: 'Sprint 2 (30 sep al 19 oct)', ready: true,
     desc: 'Ficha de cada soldado clon y el equipamiento que lleva asignado.'
   },
   {
     id: 'clientes', name: 'Reinos clientes', alias: 'Compradores', hermano: 'Vinsmoke Sanji', arte: null,
-    color: 'var(--dorado)', texto: 'var(--tinta)', onomato: 'ドン!', rf: 'RF-04', sprint: 'Sprint 3 (20 oct al 8 nov)', ready: true,
+    color: 'var(--dorado)', texto: 'var(--tinta)', onomato: 'ドン!', rf: 'RF-10 y RF-11', sprint: 'Sprint 3 (20 oct al 8 nov)', ready: true,
     desc: 'Reinos que compran armas y tropas a Germa: contacto, ubicación y estado de cuenta.'
   },
   {
     id: 'pedidos', name: 'Pedidos', alias: 'Contrabando', hermano: 'Vinsmoke Yonji', arte: ARTE.yonji,
-    color: 'var(--verde)', onomato: 'ザッ!', rf: 'RF-05', sprint: 'Sprint 3 (20 oct al 8 nov)',
+    color: 'var(--verde)', onomato: 'ザッ!', rf: 'RF-12 a RF-14', sprint: 'Sprint 3 (20 oct al 8 nov)', ready: true,
     desc: 'Encargos de armamento y tropas; descuentan o reservan stock al confirmar.'
   },
   {
     id: 'reportes', name: 'Reportes', alias: 'Inteligencia', hermano: 'Vinsmoke Reiju', arte: ARTE.reiju,
-    color: 'var(--rosa)', onomato: 'ジャーン!', rf: 'RF-06', sprint: 'Sprint 3 (20 oct al 8 nov)', ready: true,
+    color: 'var(--rosa)', onomato: 'ジャーン!', rf: 'RF-15', sprint: 'Sprint 3 (20 oct al 8 nov)', ready: true,
     desc: 'Balance del negocio: stock, tropas y encargos, calculados por el motor en C++.'
   },
 ];

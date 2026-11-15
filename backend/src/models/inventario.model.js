@@ -1,4 +1,4 @@
-// Modelo Inventario (RF-02). Toda consulta SQL sobre inventario vive aquí;
+// Modelo Inventario (RF-04 a RF-06). Toda consulta SQL sobre inventario vive aquí;
 // el controlador solo llama estas funciones, nunca escribe SQL directamente.
 const SELECT_ITEM = `SELECT id, codigo, nombre, categoria, cantidad, minimo, estado, ubicacion,
   (cantidad <= minimo) AS bajo_minimo FROM inventario`;

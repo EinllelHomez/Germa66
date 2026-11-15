@@ -21,13 +21,26 @@
   .hermanos i { width: 20px; }
   .login-panel { padding: 0 0 1rem; }
 
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "nav" "main"; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main"; }
   .menu-btn { display: inline-block; }
-  .nav { display: none; position: static; height: auto; border-right: 0; border-bottom: 2px solid var(--mar-claro); }
-  .nav.open { display: flex; }
+  /* El menú se abre como panel lateral encima de la vista, no la empuja hacia abajo */
+  .nav {
+    grid-area: auto; position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
+    width: min(300px, 84vw); height: 100dvh; padding-top: 1.5rem;
+    border-right: 2px solid var(--mar-claro); box-shadow: 8px 0 0 var(--sombra-color);
+    transform: translateX(-110%); visibility: hidden;
+  }
+  .nav.open { transform: none; visibility: visible; }
+  .nav-velo:not([hidden]) {
+    display: block; position: fixed; inset: 0; z-index: 30;
+    background: color-mix(in srgb, var(--mar-profundo) 55%, transparent);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  body.con-menu { overflow: hidden; }
   .content { padding: 1.25rem 1rem 3rem; }
   #user-name { display: none; }
   .mosaico { grid-template-columns: 1fr; }
+  .filtros-reporte .form-row { grid-template-columns: 1fr; }
   .mosaico .destacada { grid-column: auto; }
 }
 @media (max-width: 560px) {
@@ -67,21 +80,32 @@
   table.apilable, table.apilable tbody, table.apilable tr, table.apilable td { display: block; width: 100%; }
   /* La cabecera queda para lectores de pantalla; cada celda muestra su columna */
   table.apilable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  table.apilable tr { padding: .7rem .8rem; border-bottom: var(--borde); }
-  table.apilable td { border: 0; padding: .3rem 0; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+  /* Cada fila es una ficha: la columna a la izquierda y su valor a la derecha */
+  table.apilable tr { padding: .6rem .9rem .8rem; border-bottom: var(--borde); }
+  table.apilable td {
+    display: flex; align-items: center; justify-content: space-between; gap: .25rem .9rem;
+    border: 0; border-bottom: 1px dashed var(--linea-celda); padding: .5rem 0;
+    white-space: normal; text-align: right; overflow-wrap: anywhere;
+  }
+  table.apilable td:last-child { border-bottom: 0; }
   table.apilable td::before {
-    content: attr(data-label); display: block; margin-bottom: .1rem;
-    font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--tinta-suave);
+    content: attr(data-label); flex: 0 0 36%; text-align: left; overflow-wrap: normal;
+    font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suave);
   }
   table.apilable td[data-label=""]::before { display: none; }
+  table.apilable td[data-label=""] { justify-content: flex-end; flex-wrap: wrap; }
   table.apilable td:empty { display: none; }
-  table.apilable td.num input { text-align: left; }
+  /* Campos, selectores y barras ocupan el lado derecho completo */
+  table.apilable td > :is(input, select, .estado, .barra-pista) { flex: 1 1 auto; min-width: 0; }
+  table.apilable td > .estado select { flex: 1; min-width: 0; }
+  table.apilable td.num input { text-align: right; }
   .row-alerta td:first-child { box-shadow: none; padding-left: 0; }
   table.apilable tr.row-alerta { box-shadow: inset 7px 0 0 var(--rojo); padding-left: 1.2rem; }
   table.apilable td.col-nombre { min-width: 0; }
 }
 @media (min-width: 561px) and (max-width: 860px) {
-  table.apilable tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.4rem; }
+  table.apilable tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; }
+  table.apilable td:nth-last-child(2) { border-bottom: 0; }
 }
 
 /* Táctil: todo lo que se pulsa mide al menos 44px */
@@ -91,6 +115,7 @@
 
 /* Hover solo en dispositivos con ratón */
 @media (hover: hover) {
+  button.barra-fila:hover { border-color: var(--tinta); background: var(--papel-campo); box-shadow: 3px 3px 0 var(--sombra-color); }
   .btn:hover { transform: translate(-3px, -3px); box-shadow: var(--sombra-hover); }
   .btn.small:hover { box-shadow: 5px 5px 0 var(--sombra-color); transform: translate(-2px, -2px); }
   .nav button:hover { border-color: var(--mar-claro); background: var(--mar-claro); box-shadow: 4px 4px 0 var(--sombra-color); transform: translate(-2px, -2px); }
@@ -100,5 +125,6 @@
 /* Transiciones solo si el usuario no pidió reducir movimiento */
 @media (prefers-reduced-motion: no-preference) {
   .btn, .nav button, .cartel { transition: transform .12s, box-shadow .12s, background-color .12s; }
+  .nav { transition: transform .25s ease-out, visibility .25s; }
   .toast { transition: opacity .2s; }
 }

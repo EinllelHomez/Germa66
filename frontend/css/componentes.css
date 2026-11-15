@@ -46,6 +46,23 @@ input, select {
   background: var(--papel-campo); color: var(--tinta);
 }
 input:focus, select:focus { outline: none; border-color: var(--rojo); box-shadow: var(--sombra); }
+/* Lista de opciones con el papel y la tinta de la página (no el blanco y azul del sistema) */
+option { background: var(--papel-campo); color: var(--tinta); }
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; gap: .6rem; cursor: pointer; }
+  select::picker-icon { color: var(--tinta); transition: rotate .15s; }
+  select:open::picker-icon { rotate: 180deg; }
+  ::picker(select) {
+    margin-top: 6px; padding: .3rem; max-height: 18rem; overflow-y: auto;
+    background: var(--papel-claro); color: var(--tinta);
+    border: var(--borde); border-radius: var(--radio); box-shadow: var(--sombra);
+  }
+  option { padding: .55rem .75rem; font-weight: 700; border-radius: var(--radio); background: transparent; cursor: pointer; }
+  option::checkmark { display: none; }
+  option:hover, option:focus-visible { background: var(--dorado); outline: none; }
+  option:checked { background: var(--tinta); color: var(--papel-claro); }
+}
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: end; }
 .form-row label { margin: 0 0 .35rem; }
 .form-row .btn.primary { margin: 0; width: auto; }

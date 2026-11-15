@@ -1,12 +1,13 @@
 // Cómo se muestran los datos: nombres legibles, números, fechas y tono de los sellos.
 
-// Tono del sello según el estado (pendiente dorado, en proceso azul, completado verde, cancelado gris).
+// Tono del sello según el estado.
+// Pedidos: pendiente gris, en preparación amarillo, despachado verde, cancelado rojo.
 export const TONO = {
   disponible: 'verde', activo: 'verde', al_dia: 'verde', completado: 'verde',
-  en_mantenimiento: 'azul', en_proceso: 'azul', en_preparacion: 'azul', despachado: 'verde',
-  pendiente: 'dorado', en_mora: 'dorado',
-  agotado: 'rojo',
-  baja: 'gris', suspendida: 'gris', cancelado: 'gris',
+  en_mantenimiento: 'azul', en_proceso: 'azul', en_preparacion: 'dorado', despachado: 'verde',
+  en_mora: 'dorado',
+  agotado: 'rojo', cancelado: 'rojo',
+  baja: 'gris', suspendida: 'gris', pendiente: 'gris',
 };
 
 // Nombres legibles de los valores internos de la base de datos (la API sigue recibiendo el valor).

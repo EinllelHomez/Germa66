@@ -1,12 +1,17 @@
-// Vista Reinos clientes (RF-04): alta de reinos y tabla editable de representante, contacto y estado de cuenta.
+// Vista Reinos clientes (RF-10 y RF-11): alta de reinos, tabla editable de representante, contacto y estado de cuenta,
+// y el historial de pedidos de cada reino.
 import { el, field } from '../core/dom.js';
+import { fmtNum } from '../core/formato.js';
 import { impacto } from '../core/movimiento.js';
 import { cabecera } from '../componentes/cabecera.js';
-import { thead, selectEstado, recargarFila } from '../componentes/tabla.js';
+import { thead, selectEstado, selloEstado, recargarFila } from '../componentes/tabla.js';
 import { mostrarPopup } from '../componentes/toast.js';
 import { confirmar } from '../componentes/confirmar.js';
 import { catalogos } from '../modelos/catalogos.js';
 import * as Clientes from '../modelos/clientes.js';
+import * as Pedidos from '../modelos/pedidos.js';
+
+const fecha = (f) => (f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '');
 
 export async function renderClientes(c) {
   c.replaceChildren(cabecera('clientes', 'Reinos que compran armas y tropas a Germa, y su estado de cuenta.'));
@@ -36,7 +41,8 @@ export async function renderClientes(c) {
   });
 
   const tableBox = el('div', { class: 'panel table-wrap' });
-  c.append(form, tableBox);
+  const historialBox = el('div', { class: 'panel table-wrap', hidden: true });
+  c.append(form, tableBox, historialBox);
   await loadTable();
 
   async function loadTable() {
@@ -60,9 +66,37 @@ export async function renderClientes(c) {
           })),
           el('td', {}, selectEstado(cl.estado_cuenta,
             { 'aria-label': `Estado de cuenta de ${cl.nombre}`, onchange: (e) => patch(cl.id, { estadoCuenta: e.target.value }) }, catalogos.estadosCuenta)),
-          el('td', {}, el('button', { class: 'btn small', type: 'button', onclick: () => remove(cl) }, 'Eliminar'))))))
+          el('td', {}, el('div', { class: 'acciones' },
+            el('button', { class: 'btn small', type: 'button', onclick: () => verHistorial(cl) }, 'Pedidos'),
+            el('button', { class: 'btn small', type: 'button', onclick: () => remove(cl) }, 'Eliminar')))))))
         : el('p', { class: 'empty' }, 'Aún no hay reinos clientes registrados.'));
     } catch (ex) { tableBox.replaceChildren(el('p', { class: 'msg err' }, ex.message)); }
+  }
+  // RF-11: pedidos que ha hecho el reino, del más reciente al más antiguo.
+  async function verHistorial(cl) {
+    try {
+      const pedidos = await Pedidos.historial(cl.id);
+      const unidades = pedidos.reduce((t, p) => t + Number(p.total_unidades), 0);
+      historialBox.replaceChildren(
+        el('h2', {}, `Historial de pedidos · ${cl.nombre}`),
+        ...(pedidos.length
+          ? [el('p', { class: 'historial-resumen' }, `${pedidos.length} pedido(s), ${fmtNum(unidades)} unidades en total.`),
+            el('table', {},
+              thead(['N.º', 'Estado', ['Ítems', 'num'], ['Unidades', 'num'], 'Fecha']),
+              el('tbody', {}, pedidos.map((p) => el('tr', {},
+                el('td', {}, '#' + p.id),
+                el('td', {}, selloEstado(p.estado)),
+                el('td', { class: 'num' }, String(p.total_items)),
+                el('td', { class: 'num' }, String(p.total_unidades)),
+                el('td', {}, fecha(p.fecha))))))]
+          : [el('p', { class: 'empty' }, 'Este reino todavía no tiene pedidos.')]),
+        el('div', { class: 'acciones historial-pie' },
+          el('button', { class: 'btn', type: 'button', onclick: () => { historialBox.hidden = true; } }, 'Cerrar')));
+      historialBox.hidden = false;
+      historialBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (ex) {
+      mostrarPopup(ex.message, 'error');
+    }
   }
   async function remove(cl) {
     const ok = await confirmar({ titulo: `¿Eliminar ${cl.nombre}?`, mensaje: 'El reino cliente se eliminará. Esta acción no se puede deshacer.' });

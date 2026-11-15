@@ -1,4 +1,4 @@
-// Vista Cyborgs (RF-03): alta de cyborgs, tabla de estados y panel de equipamiento de cada uno.
+// Vista Cyborgs (RF-07 a RF-09): alta de cyborgs, tabla de estados y panel de equipamiento de cada uno.
 import { el, field } from '../core/dom.js';
 import { fmtNum } from '../core/formato.js';
 import { entrada, impacto } from '../core/movimiento.js';

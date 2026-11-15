@@ -49,6 +49,7 @@
 .topbar-user { margin-left: auto; display: flex; align-items: center; gap: .9rem; }
 #user-name { font-weight: 700; }
 .menu-btn { display: none; }
+.nav-velo { display: none; }
 
 .nav {
   grid-area: nav; position: sticky; top: var(--alto-top); align-self: start;
@@ -169,3 +170,60 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .panel.alerta { box-shadow: 6px 6px 0 var(--rojo); }
+
+/* Filtros de Reportes: tres por fila; los botones al final, uno al lado del otro */
+.filtros-reporte .form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.filtros-reporte .acciones { flex-wrap: nowrap; }
+.filtros-reporte .acciones .btn { flex: 1; margin: 0; }
+
+/* Línea con los filtros aplicados y la hora del cálculo */
+.reporte-estado {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 1.25rem 0 0;
+  font-weight: 700; color: var(--texto-mar);
+}
+.reporte-estado .muted { color: var(--texto-mar); opacity: .8; margin: 0; }
+.reporte-estado .btn { margin-left: auto; }
+/* Mientras recalcula, el reporte anterior se atenúa en vez de desaparecer */
+.cargando { opacity: .45; pointer-events: none; }
+
+/* Barras de conteo (stock por categoría, cyborgs y pedidos por estado).
+   Nombre y cifra arriba, barra a lo ancho debajo: así se lee igual en un panel angosto o en el celular. */
+.barras { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.barra-fila {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nombre valor" "pista pista";
+  align-items: end; gap: .3rem .7rem;
+  width: 100%; padding: .45rem .5rem .55rem; font: inherit; font-weight: 700; color: var(--tinta); text-align: left;
+  background: none; border: 2px solid transparent; border-radius: var(--radio);
+}
+.barra-nombre { grid-area: nombre; }
+.barra-fila > .barra-pista { grid-area: pista; }
+button.barra-fila { cursor: pointer; }
+button.barra-fila:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.barra-valor { grid-area: valor; font-family: var(--fuente-titulo); font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; text-align: right; }
+/* Pista de papel hundida; la barra va en el color del capítulo con trama de cómic */
+.barra-pista {
+  display: block; height: 1.15rem; padding: 2px; background: var(--papel-campo);
+  border: 2px solid var(--tinta); border-radius: 999px; overflow: hidden;
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--tinta) 15%, transparent);
+}
+.barra {
+  display: block; height: 100%; width: var(--p); min-width: 0; border-radius: 999px;
+  background: radial-gradient(color-mix(in srgb, var(--papel-claro) 45%, transparent) 1px, transparent 1.4px) 0 0 / 5px 5px, var(--rosa);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--tinta) 25%, transparent);
+}
+
+/* Reporte filtrado: solo lo pedido, con la cifra en grande */
+.resultados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; margin-top: 1.75rem; }
+.resultados > .panel { margin-top: 0; }
+.resultados > .ancha { grid-column: 1 / -1; order: 1; }
+.resultado .cifra-grande {
+  font-family: var(--fuente-titulo); font-size: clamp(5rem, 14vw, 9rem); line-height: .95; margin: .4rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.resultado-sub { margin: .2rem 0 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--tinta-suave); }
+.barra-pista.nivel { width: 100%; min-width: 6rem; height: 1rem; margin: .5rem 0 .7rem; }
+td .barra-pista.nivel { margin: 0; }
+
+/* Historial de pedidos de un reino (Clientes) */
+.historial-resumen { margin: 1rem 1rem .5rem; font-weight: 700; color: var(--tinta-suave); }
+.historial-pie { margin: 1rem; }

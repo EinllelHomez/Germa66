@@ -1,4 +1,4 @@
-// Modelo de reinos clientes (RF-04).
+// Modelo de reinos clientes (RF-10 y RF-11).
 import { api } from '../core/api.js';
 
 export const listar = () => api('/clientes');

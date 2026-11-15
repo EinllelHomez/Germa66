@@ -1,4 +1,4 @@
-// Modelo de cyborgs y su equipamiento (RF-03).
+// Modelo de cyborgs y su equipamiento (RF-07 a RF-09).
 import { api } from '../core/api.js';
 
 export const listar = () => api('/cyborgs');
