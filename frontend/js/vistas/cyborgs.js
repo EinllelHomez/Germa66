@@ -95,13 +95,20 @@ export async function renderCyborgs(c) {
   // Panel de equipamiento de un cyborg concreto: se abre al pulsar "Equipamiento" en la tabla.
   async function renderEquipo(cyborg) {
     const equipoMsg = el('p', { class: 'msg', role: 'status' });
-    const inventario = await Inventario.listar().catch(() => []);
+    // Lista de ítems con su stock disponible; se vuelve a pedir después de asignar o quitar.
+    const itemSelect = el('select', { name: 'itemId', required: true });
+    async function cargarItems() {
+      const elegido = itemSelect.value;
+      const inventario = await Inventario.listar().catch(() => []);
+      itemSelect.replaceChildren(...inventario.map((it) =>
+        el('option', { value: it.id, selected: String(it.id) === elegido }, `${it.codigo} — ${it.nombre} (disp: ${it.cantidad})`)));
+    }
+    await cargarItems();
 
     const asignarForm = el('form', { class: 'panel', novalidate: true },
       el('h2', {}, `Asignar equipamiento a ${cyborg.codigo}`),
       el('div', { class: 'form-row' },
-        field('Ítem', el('select', { name: 'itemId', required: true },
-          inventario.map((it) => el('option', { value: it.id }, `${it.codigo} — ${it.nombre} (disp: ${it.cantidad})`)))),
+        field('Ítem', itemSelect),
         field('Cantidad', el('input', { name: 'cantidad', type: 'number', min: 1, value: 1, required: true })),
         el('button', { class: 'btn primary', type: 'submit' }, 'Asignar')),
       equipoMsg);
@@ -112,6 +119,7 @@ export async function renderCyborgs(c) {
         await Cyborgs.asignarEquipo(cyborg.id, body);
         impacto(asignarForm);
         mostrarPopup('Equipamiento asignado y stock descontado.', 'success');
+        await cargarItems();
         await loadEquipoTable();
         await loadTable();
       } catch (ex) {
@@ -142,6 +150,7 @@ export async function renderCyborgs(c) {
       } catch (ex) {
         mostrarPopup(ex.message, 'error');
       }
+      await cargarItems();
       await loadEquipoTable();
       await loadTable();
     }

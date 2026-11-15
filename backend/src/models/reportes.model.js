@@ -15,9 +15,12 @@ module.exports = (pool) => ({
     const where = [];
     const params = [];
     if (estado) { where.push("p.estado = ?"); params.push(estado); }
-    if (desde) { where.push("p.fecha >= ?"); params.push(desde); }
+    // La base guarda la fecha en UTC; se pasa a hora de Colombia (UTC-5) para que
+    // "desde" y "hasta" sean días de aquí y coincidan con la fecha que muestra la pantalla.
+    const fechaLocal = "CONVERT_TZ(p.fecha, '+00:00', '-05:00')";
+    if (desde) { where.push(`${fechaLocal} >= ?`); params.push(desde); }
     // hasta incluye todo ese día
-    if (hasta) { where.push("p.fecha < DATE_ADD(?, INTERVAL 1 DAY)"); params.push(hasta); }
+    if (hasta) { where.push(`${fechaLocal} < DATE_ADD(?, INTERVAL 1 DAY)`); params.push(hasta); }
     const [pedidos] = await pool.query(
       "SELECT p.id, c.nombre AS cliente, p.estado FROM pedidos p JOIN reinos_clientes c ON c.id = p.cliente_id" +
         (where.length ? " WHERE " + where.join(" AND ") : "") +

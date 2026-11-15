@@ -64,7 +64,10 @@ export async function renderInventario(c) {
             { 'aria-label': `Mínimo de ${it.codigo}`, onchange: (e) => patch(it.id, { minimo: e.target.value }) })),
           el('td', {}, selectEstado(it.estado,
             { 'aria-label': `Estado de ${it.codigo}`, onchange: (e) => patch(it.id, { estado: e.target.value }) }, catalogos.estadosInventario)),
-          el('td', {}, it.ubicacion || ''),
+          el('td', {}, el('input', {
+            value: it.ubicacion || '', title: it.ubicacion || '', 'aria-label': `Ubicación de ${it.codigo}`,
+            onchange: (e) => patch(it.id, { ubicacion: e.target.value }),
+          })),
           el('td', {}, el('button', { class: 'btn small', type: 'button', onclick: () => remove(it.id, it.codigo) }, 'Eliminar'))))))
         : el('p', { class: 'empty' }, 'Aún no hay ítems registrados.'));
     } catch (ex) { tableBox.replaceChildren(el('p', { class: 'msg err' }, ex.message)); }
