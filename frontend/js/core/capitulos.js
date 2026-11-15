@@ -2,12 +2,12 @@
 import { el } from './dom.js';
 
 // ARTE OFICIAL TEMPORAL (uso académico): personajes del anime. Sustituir por arte original.
-// Sanji (Reinos clientes) aún no tiene imagen: su cartel usa la bandera.
 // Versiones optimizadas (WebP) en assets/img/. w/h evitan saltos al cargar.
 export const ARTE = {
   ichiji: { src: 'assets/img/personajes/ichiji.webp', w: 613, h: 1000 },  // más grande: es el cartel destacado
   niji: { src: 'assets/img/personajes/niji.webp', w: 600, h: 600 },
   yonji: { src: 'assets/img/personajes/yonji.webp', w: 645, h: 600 },
+  sanji: { src: 'assets/img/personajes/sanji.webp', w: 201, h: 586 },
   reiju: { src: 'assets/img/personajes/reiju.webp', w: 256, h: 600 },
   judge: { src: 'assets/img/personajes/judge.webp', w: 480, h: 600 },
   bandera: { src: 'assets/img/marca/bandera.webp', w: 160, h: 163 },
@@ -17,7 +17,7 @@ export const imgArte = (a, props = {}) =>
   el('img', { src: a.src, width: a.w, height: a.h, alt: '', decoding: 'async', ...props });
 
 // Módulos del sistema. "sprint" indica cuándo se construye (SRS / plan Scrum).
-// Cada capítulo lleva el color y el cartel de un hermano Vinsmoke (ver DESIGN.md).
+// Cada capítulo lleva el color y el cartel de un hermano Vinsmoke.
 // "alias" es el papel del módulo en el negocio de Germa: armamento, cyborgs y contrabando.
 export const MODULES = [
   {
@@ -31,7 +31,7 @@ export const MODULES = [
     desc: 'Ficha de cada soldado clon y el equipamiento que lleva asignado.'
   },
   {
-    id: 'clientes', name: 'Reinos clientes', alias: 'Compradores', hermano: 'Vinsmoke Sanji', arte: null,
+    id: 'clientes', name: 'Reinos clientes', alias: 'Compradores', hermano: 'Vinsmoke Sanji', arte: ARTE.sanji,
     color: 'var(--dorado)', texto: 'var(--tinta)', onomato: 'ドン!', rf: 'RF-10 y RF-11', sprint: 'Sprint 3 (20 oct al 8 nov)', ready: true,
     desc: 'Reinos que compran armas y tropas a Germa: contacto, ubicación y estado de cuenta.'
   },

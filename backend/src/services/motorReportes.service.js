@@ -5,7 +5,7 @@ const { execFile } = require("child_process");
 
 // El motor C++ se compila distinto según el sistema operativo:
 // - Windows (computadores del equipo): cpp/Reportes.exe, compilado con Dev-C++.
-// - Linux (servidor de Render): cpp/reportes, compilado con g++ por el Dockerfile.
+// - Linux (servidor de Render): cpp/reportes, compilado con g++ en el Build Command de Render.
 // REPORTES_EXE permite indicar otra ruta si hace falta.
 const NOMBRE_EXE = process.platform === "win32" ? "Reportes.exe" : "reportes";
 const RUTA_EXE = process.env.REPORTES_EXE || path.join(__dirname, "..", "..", "..", "cpp", NOMBRE_EXE);

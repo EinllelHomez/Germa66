@@ -49,6 +49,9 @@ g++ -std=c++17 -Iinclude src/*.cpp -o reportes
 `data/pedidos.csv`: `id,cliente,estado`
 `estado` es `pendiente`, `en_preparacion`, `despachado` o `cancelado`.
 
+`cyborgs.csv` (lo genera el backend): `id,codigo,estado`
+`estado` es `activo`, `en_mantenimiento` o `baja`.
+
 ## Pruebas
 ```
 make probar
@@ -57,10 +60,12 @@ Corre 4 pruebas sin librerías externas: que el stock nunca baja de cero, que
 detecta bien el stock mínimo, que la herencia funciona y que el reporte agrupa
 bien los datos de ejemplo.
 
-## Pendiente para conectarlo con el panel web (Sprint 3)
+## Conexión con el panel web
 
-1. El backend exporta el inventario y los pedidos de MySQL a estos mismos CSV
-   (una consulta simple, ya con los datos reales).
-2. Node ejecuta `reportes.exe` con `child_process.execFile` y captura la salida.
-3. Esa salida (el JSON) se manda tal cual al frontend, en la ruta
-   `GET /api/reportes`, para que el panel de Reportes la muestre.
+1. Cuando se abre Reportes, el backend (`backend/src/services/motorReportes.service.js`)
+   lee de la base el inventario, los pedidos y los cyborgs, ya filtrados si el usuario
+   eligió filtros, y los escribe en CSV temporales.
+2. Ejecuta el motor con `child_process.execFile`: `Reportes.exe` en Windows y
+   `reportes` en Linux (Render), y captura la salida.
+3. Esa salida (el JSON) se manda tal cual al frontend en `GET /api/reportes`,
+   y la pantalla de Reportes la muestra.

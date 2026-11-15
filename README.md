@@ -1,39 +1,70 @@
-# Germa 66 — Sistema de información (MVP)
+# Germa 66 — Sistema de información
 
-Backend en **MVC**: Node.js + Express + MySQL + JWT/RBAC.
-Frontend en HTML/CSS/JS (sin build), servido por el mismo backend.
-Módulo adicional en **C++** para el motor de reportes (carpeta `cpp/`).
+Sistema web para la gestión del inventario de armamento, las unidades cyborg, los reinos
+clientes, los pedidos y los reportes del Reino de Germa.
 
-## Arranque rápido (backend + frontend)
+- **Backend:** Node.js + Express en arquitectura **MVC**, con JWT y control de acceso por roles.
+- **Base de datos:** MySQL en la nube con **TiDB Cloud** (ya no hace falta WampServer).
+- **Frontend:** HTML, CSS y JavaScript sin build, servido por el mismo backend.
+- **Módulo C++:** motor de reportes (carpeta `cpp/`), que el backend ejecuta para calcular los reportes.
 
-1. Crear la base y un usuario en MySQL (WampServer):
-   ```sql
-   CREATE DATABASE germa66 CHARACTER SET utf8mb4;
-   CREATE USER 'germa'@'localhost' IDENTIFIED BY 'germa123';
-   GRANT ALL ON germa66.* TO 'germa'@'localhost';
-   ```
-2. Configurar y arrancar:
+**Página publicada:** https://germa66.onrender.com
+
+## Correr el proyecto en el computador
+
+Requisitos: Node.js 20 o superior y conexión a internet (la base está en TiDB Cloud).
+
+1. Crear el archivo de configuración:
    ```bash
    cd backend
-   cp .env.example .env      # ajusta JWT_SECRET y credenciales de BD
+   cp .env.example .env
+   ```
+2. Llenar el `.env` con los datos de conexión de TiDB Cloud (se piden al equipo, no se suben a GitHub):
+   ```
+   DB_HOST=gateway01.sa-east-1.prod.aws.tidbcloud.com
+   DB_PORT=4000
+   DB_USER=...
+   DB_PASSWORD=...
+   DB_NAME=germa66
+   DB_SSL=true
+   ```
+3. Instalar y arrancar:
+   ```bash
    npm install
-   npm run seed              # crea tablas, roles y el Administrador inicial
+   npm run seed              # crea las tablas, los roles y el Administrador si no existen
    npm start                 # http://localhost:4444
    ```
-3. Entrar con el correo y clave que hayas puesto en `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+4. Entrar con el correo y la clave de `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
-Otros scripts:
+Otros scripts (dentro de `backend/`):
 
 | Script | Qué hace |
 |---|---|
 | `npm run dev` | Arranca el servidor y lo reinicia al guardar cambios |
 | `npm run init-db` | Solo crea las tablas y los roles (sin usuario Administrador) |
-| `npm test` | Corre las pruebas (`test/auth.test.js`, `test/Inventario.test.js`) |
+| `npm run seed:demo` | Carga datos de ejemplo (inventario, cyborgs, reinos y pedidos) |
+| `npm test` | Corre las pruebas automatizadas |
 
-Las pruebas usan la base `germa66_test`; dale permisos al usuario sobre ella:
+> También funciona con MySQL local (WampServer): en el `.env` se pone `DB_HOST=localhost`,
+> `DB_PORT=3306` y `DB_SSL=false`.
+
+## Pruebas automatizadas
+
+Están en `backend/test/` y se corren con `npm test` (usa el corredor de pruebas de Node, `node --test`).
+
+| Archivo | Requerimientos | Pruebas |
+|---|---|---|
+| `auth.test.js` | RF-01, RNF-03 | 9 |
+| `Inventario.test.js` | RF-04 a RF-06, RNF-04 | 8 |
+| `cyborgs.test.js` | RF-07 a RF-09 | 7 |
+| `pedidos.test.js` | RF-10 a RF-14 | 13 |
+| `reportes.test.js` | RF-15, RF-06, RNF-04 | 10 |
+
+Las pruebas usan una base aparte, **`germa66_test`**, para no tocar los datos reales.
+Cada vez que se corren la vacían y la llenan con datos de prueba. Antes de la primera vez
+hay que crearla en el SQL Editor de TiDB Cloud:
 ```sql
-CREATE DATABASE germa66_test CHARACTER SET utf8mb4;
-GRANT ALL ON germa66_test.* TO 'germa'@'localhost';
+CREATE DATABASE germa66_test;
 ```
 
 ## Estructura MVC
@@ -46,22 +77,22 @@ backend/
     routes/       mapa URL → controlador, con authenticate/authorize (montadas en src/app.js)
     services/     lógica que no es SQL: motorReportes.service.js (ejecuta el motor en C++)
     domain/       catalogos.js: categorías, estados y roles válidos (una sola lista)
-    middleware/   authenticate (JWT) y authorize (RBAC)
-    config/       env.js (variables de entorno) y db.js (pool de MySQL)
+    middleware/   authenticate (JWT) y authorize (roles)
+    config/       env.js (variables de entorno) y db.js (conexión a MySQL / TiDB y transacciones)
     app.js, server.js
-  database/       schema.sql (todas las tablas del MVP), init.js, seed.js
+  database/       schema.sql, init.js, seed.js, seed-demo.js
   test/           pruebas con node --test
-frontend/         VISTA: la SPA, sin build (módulos de JavaScript nativos)
+frontend/         VISTA: la aplicación de una sola página, sin build
   index.html
   css/            tokens · base · componentes · vistas · responsive (en ese orden)
   js/
     main.js       arranque, menú de capítulos y navegación
     core/         api, dom, sesión, formato, movimiento (GSAP/Rough), capítulos y arte
     modelos/      un archivo por recurso: solo llamadas a la API
-    componentes/  cabecera, cartel, tabla, avisos
+    componentes/  cabecera, cartel, tabla, avisos, confirmación
     vistas/       una pantalla por archivo: pinta el DOM y maneja sus eventos
   assets/img/     personajes/ y marca/ (WebP optimizados)
-cpp/              Motor de reportes en C++ (independiente, ver cpp/README.md)
+cpp/              Motor de reportes en C++ (ver cpp/README.md)
 ```
 
 Flujo de una petición: `routes` recibe la llamada → revisa permisos con
@@ -69,19 +100,35 @@ Flujo de una petición: `routes` recibe la llamada → revisa permisos con
 al `model` correspondiente (y, si hace falta, usa un `service`) → responde JSON.
 En el navegador, cada vista pide sus datos a su `modelo` y pinta el resultado.
 
-Fuera del repositorio: `arte-original/` (imágenes a tamaño completo; la interfaz usa las optimizadas).
+Las operaciones que mueven stock (asignar o quitar equipamiento a un cyborg, preparar o
+cancelar un pedido) se hacen dentro de una **transacción** (`enTransaccion` en `config/db.js`):
+si un paso falla, no se guarda ninguno.
 
 Tablas (`database/schema.sql`): `roles`, `usuarios`, `auditoria_seguridad`, `inventario`,
 `cyborgs`, `cyborg_equipamiento`, `reinos_clientes`, `pedidos`, `pedido_items`.
+
+## Módulos
+
+| Módulo | Requerimientos | Qué hace |
+|---|---|---|
+| Usuarios y seguridad | RF-01 a RF-03 | Login, roles, usuarios y auditoría de accesos |
+| Inventario | RF-04 a RF-06 | Armamento, Raid Suits y artefactos, con alerta de stock bajo el mínimo |
+| Cyborgs | RF-07 a RF-09 | Registro de unidades y asignación de equipamiento (descuenta stock) |
+| Reinos clientes | RF-10 y RF-11 | Registro de reinos y su historial de pedidos |
+| Pedidos | RF-12 a RF-14 | Pedidos con ítems y estados: Pendiente → En preparación → Despachado, o Cancelado |
+| Reportes | RF-15 | Balance calculado por el motor C++, con filtros por categoría, estado del cyborg, estado del pedido y fechas |
+
+En Pedidos, el stock se descuenta al pasar a **En preparación** y vuelve al inventario
+si el pedido se cancela después. Un pedido despachado ya no cambia.
 
 ## Roles
 
 | Rol | Acceso |
 |---|---|
 | **Administrador** | Todo: usuarios, auditoría y todos los módulos operativos |
-| **Operativo** | Inventario, cyborgs, clientes y reportes |
+| **Operativo** | Inventario, cyborgs, clientes, pedidos y reportes |
 
-## API disponible
+## API
 
 Todas las rutas (menos el login) requieren el header `Authorization: Bearer <token>`.
 
@@ -95,17 +142,20 @@ Todas las rutas (menos el login) requieren el header `Authorization: Bearer <tok
 | GET | /api/auditoria | Administrador |
 | GET / POST | /api/inventario | Administrador, Operativo |
 | PATCH / DELETE | /api/inventario/:id | Administrador, Operativo |
+| GET | /api/inventario/:id/asignaciones | Administrador, Operativo |
 | GET / POST | /api/cyborgs | Administrador, Operativo |
-| PATCH | /api/cyborgs/:id | Administrador, Operativo |
+| PATCH / DELETE | /api/cyborgs/:id | Administrador, Operativo |
 | GET / POST | /api/cyborgs/:id/equipamiento | Administrador, Operativo |
 | DELETE | /api/cyborgs/:id/equipamiento/:equipId | Administrador, Operativo |
 | GET / POST | /api/clientes | Administrador, Operativo |
-| PATCH | /api/clientes/:id | Administrador, Operativo |
-| GET | /api/reportes | Administrador, Operativo |
+| PATCH / DELETE | /api/clientes/:id | Administrador, Operativo |
+| GET / POST | /api/pedidos (`?estado=`, `?clienteId=`) | autenticado |
+| GET | /api/pedidos/:id | autenticado |
+| POST | /api/pedidos/:id/items | autenticado |
+| DELETE | /api/pedidos/:id/items/:inventarioId | autenticado |
+| PATCH | /api/pedidos/:id/estado | autenticado |
+| GET | /api/reportes (`?categoria=&estadoCyborg=&estado=&desde=&hasta=`) | Administrador, Operativo |
 | GET | /api/catalogos | autenticado |
-
-**Pendiente:** el módulo de **Pedidos** (`/api/pedidos`). Las tablas `pedidos` y
-`pedido_items` ya existen y la ruta está comentada en `backend/src/app.js`.
 
 ## Cómo agregar un módulo
 
@@ -119,65 +169,71 @@ Sigue el patrón de los módulos existentes (por ejemplo Inventario), en este or
    (la pantalla); registrar la vista en `VISTAS` de `js/main.js`.
 7. Agregar sus pruebas en `backend/test/`.
 
-## Módulo C++ (motor de reportes)
-
-Calcula el stock por categoría, los ítems bajo el mínimo y los pedidos por estado
-a partir de los CSV de `cpp/data/`. Detalles del diseño y la compilación por línea
-de comandos (`make run` o `g++`) en [`cpp/README.md`](cpp/README.md).
-
-> Solo necesitas Dev-C++ si vas a **editar** el código C++: ya está compilado en
-> `cpp/Reportes.exe`, que es donde lo busca el backend. Si lo recompilas, déjalo con ese nombre.
->
-> En Linux (el servidor de Render) el backend usa `cpp/reportes`, que el `Dockerfile`
-> compila solo con `g++ -std=c++17 -O2 -Icpp/include cpp/src/*.cpp -o cpp/reportes`.
-
 ## Publicar en Render (link público)
 
-La página se publica en Render con el `Dockerfile` de la raíz: instala las dependencias,
-compila el motor C++ para Linux y, al arrancar, crea las tablas y el Administrador
-(`npm run seed`) antes de iniciar el servidor. Render vuelve a publicar solo cada vez
-que se suben cambios a la rama `main`.
+La página está publicada en Render como servicio web de Node, conectado a la rama `main`
+del repositorio. Cada vez que se suben cambios a `main`, Render vuelve a publicar solo.
 
-Los datos de conexión **no van en el `.env` del repositorio**: se ponen en Render,
-en *Environment*: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
-`JWT_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+Configuración del servicio:
+
+| Campo | Valor |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `npm install && g++ -std=c++17 -O2 -I../cpp/include ../cpp/src/*.cpp -o ../cpp/reportes` |
+| Start Command | `npm run seed && npm start` |
+
+El Build Command también compila el motor C++ para Linux (`cpp/reportes`); sin esa parte,
+la pantalla de Reportes no funciona en Render.
+
+Los datos de conexión **no van en el repositorio**: se ponen en Render, en *Environment*:
+`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL=true`, `JWT_SECRET`,
+`JWT_EXPIRES_IN`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. El puerto (`PORT`) lo pone Render.
 
 En el plan gratis, la página se "duerme" tras 15 minutos sin uso y tarda cerca de
 1 minuto en volver a abrir.
 
-El instalador está en el repositorio (`C++ Instalador/`). Después de instalarlo:
+> El `Dockerfile` de la raíz es una alternativa para publicar con Docker; hace lo mismo
+> (instala, compila el motor C++ y arranca). Render no lo usa con la configuración actual.
+
+## Módulo C++ (motor de reportes)
+
+Calcula el stock por categoría, los ítems bajo el mínimo, el ítem más crítico, los cyborgs
+por estado y los pedidos por estado. El backend exporta los datos a CSV, ejecuta el motor
+y recibe el resultado en JSON. Detalles del diseño y la compilación por línea de comandos
+(`make run` o `g++`) en [`cpp/README.md`](cpp/README.md).
+
+- En **Windows** el backend usa `cpp/Reportes.exe` (ya está compilado en el repositorio).
+- En **Linux** (Render) usa `cpp/reportes`, que se compila con g++ en el Build Command.
+
+### Compilar en Windows con Dev-C++
+
+Solo hace falta si se va a **editar** el código C++. El instalador está en el repositorio
+(`C++ Instalador/`). Después de instalarlo:
 
 1. **Crear un proyecto nuevo.** En Dev-C++: *File → New → Project...*
 2. **Elegir el tipo de proyecto.** Selecciona *Console Application*, marca *C++* y en
-   *Name* escribe `reportes`. Clic en *OK*.
+   *Name* escribe `Reportes`. Clic en *OK*.
 3. **Guardarlo dentro de `cpp/`.** Navega a la carpeta del proyecto Germa66 y guárdalo
-   dentro de `cpp/` (por ejemplo como `reportes.dev`).
+   dentro de `cpp/` (como `Reportes.dev`).
 4. **Borrar el archivo de ejemplo.** Dev-C++ abre un `main.cpp` con un "Hello World".
    Borra todo su contenido (Ctrl+A, Suprimir).
-5. **Agregar los `.cpp` de `src/`.** En el panel *Project*, clic derecho sobre `reportes`
+5. **Agregar los `.cpp` de `src/`.** En el panel *Project*, clic derecho sobre `Reportes`
    → *Add to Project...*, ve a `cpp/src/` y selecciona (Ctrl+clic) `ArmamentoPesado.cpp`,
    `MotorReportes.cpp`, `RecursoMilitar.cpp` y `TrajeCombate.cpp`. Clic en *Abrir*.
-6. **Pegar el `main.cpp` real.** Abre `cpp/src/main.cpp` en VS Code, copia todo su
-   contenido y pégalo en el `main.cpp` vacío de Dev-C++. Guarda con Ctrl+S.
+6. **Pegar el `main.cpp` real.** Abre `cpp/src/main.cpp`, copia todo su contenido y pégalo
+   en el `main.cpp` vacío de Dev-C++. Guarda con Ctrl+S.
 7. **Indicar la carpeta de los `.h`.** *Project → Project Options → Directories →
    Include Directories*, clic en *(...)*, selecciona `cpp/include/`, *Add* y *OK*.
 8. **Compilar.** *Execute → Compile* (F9). Debe decir *Compiling successful* sin errores.
+   El ejecutable debe quedar como `cpp/Reportes.exe`, que es donde lo busca el backend.
 
-### Si salen advertencias (pero no errores)
-
-Si compiló sin errores ni advertencias, sáltate esta parte.
-
-1. Ve a *Project → Project Options*, pestaña *Compiler* (o *Settings*, según la versión).
-2. Busca la opción *Language Standard* (puede estar bajo *Code Generation*).
-3. Elige *ISO C++17 (-std=c++17)*.
-4. Clic en *OK* y vuelve a compilar con F9. Ya no deberían salir advertencias.
-
-
+Si salen advertencias (pero no errores): *Project → Project Options*, pestaña *Compiler*,
+opción *Language Standard* → *ISO C++17 (-std=c++17)*, y volver a compilar con F9.
 
 ## Convenciones de nombres
 
 - **Estructura y términos técnicos en inglés:** carpetas y capas (`controllers`, `routes`,
   `models`, `middleware`, `services`) y acciones genéricas (`list`, `create`, `update`).
 - **Dominio del negocio en español:** entidades y reglas propias de Germa 66
-  (`cliente`, `inventario`, `cyborg`, `auditoria`, `reportes`).
+  (`cliente`, `inventario`, `cyborg`, `pedido`, `auditoria`, `reportes`).
 - **Interfaz en español:** todos los textos y mensajes que ve el usuario.
