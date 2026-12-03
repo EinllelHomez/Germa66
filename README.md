@@ -1,7 +1,23 @@
 # Germa 66 — Sistema de información
 
-Sistema web para la gestión del inventario de armamento, las unidades cyborg, los reinos
-clientes, los pedidos y los reportes del Reino de Germa.
+**Demo:** https://germa66.onrender.com (plan gratis de Render: la primera carga puede tardar ~1 minuto)
+
+Sistema web de gestión de inventario, pedidos y reportes con login por roles, desarrollado
+como proyecto académico en equipo (Fundación Universitaria Konrad Lorenz) sobre un caso de
+estudio ficticio: el inventario de armamento, las unidades cyborg, los reinos clientes y los
+pedidos del Reino de Germa.
+
+| | |
+|---|---|
+| **Backend** | Node.js, Express (MVC), JWT, bcrypt, control de acceso por roles |
+| **Base de datos** | MySQL en la nube (TiDB Cloud), transacciones |
+| **Frontend** | HTML, CSS y JavaScript sin frameworks (SPA) |
+| **Reportes** | Motor en C++ ejecutado desde el backend |
+| **Calidad** | 47 pruebas automatizadas con `node --test`, trazadas a requerimientos (RF/RNF) |
+| **Despliegue** | Render (se publica solo al subir cambios a `main`) y Dockerfile alternativo |
+
+<!-- Capturas: agrega 2–3 imágenes (login, inventario, reportes), por ejemplo:
+![Inventario](docs/inventario.png) -->
 
 - **Backend:** Node.js + Express en arquitectura **MVC**, con JWT y control de acceso por roles.
 - **Base de datos:** MySQL en la nube con **TiDB Cloud** (ya no hace falta WampServer).
