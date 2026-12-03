@@ -5,3 +5,5 @@ DESIGN.md
 .env
 # Imágenes originales a tamaño completo: la interfaz usa las versiones optimizadas de frontend/assets/img/
 arte-original/
+# Dependencias: se instalan con npm install, no van en el repositorio
+node_modules/
